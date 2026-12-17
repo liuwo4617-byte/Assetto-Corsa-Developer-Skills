@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.1.0 · Public review candidate based on the local development version
+## v0.1.0 · AC Lua Dashboard Developer
 
 - Added one Codex skill for vehicle Scriptable Displays, four Lua examples and eleven reference articles.
 - Documented SDK comparisons, vehicle-specific tests and limitations.
@@ -8,5 +8,4 @@
 
 - Limited the case studies to two Valhalla reports. Linked general guidance to the bundled examples and SDK records. Lua files and the atlas are unchanged.
 - Added the MIT license for original project materials.
-
-The version identifies the tested skill. A public GitHub Release has not been created.
+- Added English and Simplified Chinese guides, offline dashboard animations and an independent install ZIP with a SHA-256 checksum.
