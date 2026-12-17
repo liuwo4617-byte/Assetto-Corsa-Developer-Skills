@@ -1,0 +1,4 @@
+interface:
+  display_name: "AC Lua Dashboard Developer"
+  short_description: "开发、维护与验证 Assetto Corsa CSP 车载 Lua 仪表"
+  default_prompt: "使用 $ac-lua-dashboard-developer 核对目标 CSP 版本并检查车载仪表的车速、挡位和转速条。"
