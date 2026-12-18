@@ -1,151 +1,118 @@
-![Assetto Corsa Developer Skills](assets/branding/banner.png)
+[English](README.md) · **简体中文**　 [安装](#安装) · [画廊](docs/gallery.zh-CN.md) · [游戏实测](#final-a-游戏实测)
 
-<p align="center"><a href="skills/ac-lua-dashboard-developer/SKILL.md"><img alt="Skill v0.1.0" src="assets/badges/version.svg"></a> <a href="docs/INSTALLATION.md"><img alt="Codex" src="assets/badges/agent.svg"></a> <a href="skills/ac-lua-dashboard-developer/references/compatibility.md"><img alt="CSP Lua" src="assets/badges/runtime.svg"></a> <a href="LICENSE"><img alt="MIT" src="assets/badges/license.svg"></a></p>
+[v0.2.0 版本说明](releases/v0.2.0/RELEASE_NOTES.md) · [v0.1.0 存档](docs/stable.md) · [许可](LICENSE.md)
 
-[English](README.md) · [**简体中文**](README.zh-CN.md) · [安装](#在-codex-中试用) · [组件库](#组件库) · [实测](#游戏实测) · [路线图](#路线图)
+# Assetto Corsa Developer Skills
 
-**用 Codex 开发和排查 Assetto Corsa 车载数字仪表。** [AC Lua Dashboard Developer](skills/ac-lua-dashboard-developer/SKILL.md) 帮你把车辆信号接入 Custom Shaders Patch（CSP）的 Scriptable Display。可以从一个车速读数开始，也可以给现有 Lua 脚本加上页面、动态指针和告警。
+用 Codex 开发 CSP Lua 车载仪表。从一根指针开始，逐步加入页面和告警，再回放同一组输入，找出显示结果从哪里开始变化。**AC Lua Dashboard Developer** 提供车载 Scriptable Display 开发指南与示例。
 
-将技能装在开发工作区，供 AI 助手查阅技术资料和代码示例。安装过程不向游戏加载插件，也不改动车辆。
+![综合仪表离线演示，时长 23 秒](docs/showcase/demos/flagship.gif)
 
-![模拟车速与转速持续刷新，仪表从 Road 切换到 Sport 再返回](assets/demos/layout-switch.gif)
+**OFFLINE SIMULATION** · 23 秒 · 所有仪表画面均使用合成数据。[查看静帧和分项演示](docs/gallery.zh-CN.md)。
 
-**离线演示** · Road 和 Sport 共用同一转速量程。切换布局时，转速升高，指针仍沿顺时针前进。本页仪表图均使用模拟数据与替代字体。可[查看静态对比](#仪表图集)或[阅读游戏实测](#游戏实测)。
+## v0.2.0 新增功能
 
-## 在 Codex 中试用
+仪表现在可以在资源恢复后重新显示内容，平滑更新读数，并根据菜单焦点分配按键。行程数据、历史消息、临时页面和双视口地图可以在同一块屏幕上切换。
 
-**1. 复制技能目录。** 下载并解压仓库，在解压后的仓库根目录打开 PowerShell。把 `$project` 改为游戏安装目录之外的现有 Git 工作区。若已安装同名技能，命令会停止。
+| 功能 | v0.1.0 稳定版 | v0.2.0 |
+| --- | --- | --- |
+| 组件库 | 9 个模块 | 14 个模块 |
+| 启动 | 指针自检 | 首帧处理与资源恢复 |
+| 动画 | 指针映射 | 动画过渡与数字平滑 |
+| 操作 | 按键与切页 | 菜单焦点与布局确认 |
+| 行车信息 | 当前告警 | 行车电脑与消息历史 |
+| 视图 | Road 与 Sport 布局 | 只读模式、临时覆盖与地图投影 |
+| 仓库检查 | 离线示例 | 回放版本记录与基线诊断 |
+
+### 动态画廊与高清图
+
+**OFFLINE SIMULATION** · 观察菜单焦点如何移动。点击下方双视口静帧可查看投影细节。
+
+![菜单导航与焦点变化](docs/showcase/demos/menu-navigation.gif)
+
+[![同一条合成路径的两个视口](docs/showcase/screens/multi-view.png)](docs/showcase/screens/multi-view.png)
+
+[13 支专项动图与 11 张静帧](docs/gallery.zh-CN.md) · [1760 × 920 原图](docs/showcase/screens/multi-view.png) · [组件对比](docs/showcase/diagrams/capabilities.png)
+
+## Final-A 游戏实测
+
+**IN-GAME VERIFIED** · 仅限 AC 1.16.4 x64、CSP 0.3.2-preview2 / 4305、单车临时入口及已测分支。实际驾驶采样达到 6 挡、约 254 km/h，停车后 Trip 显示 3.043 km。实键测试覆盖单键切页与布局切换。原部署已恢复。
+
+**IN-GAME SYNTHETIC INPUT** · 资源故障、模式切换、地图、告警抢占和断连恢复均通过注入数据观察显示端响应。真实模式与路径源仍关闭。
+
+### 修订轮计时
+
+全程 296.95 秒，共 8377 次回调。下表取其中九个行驶窗口，覆盖 2700 个回调间隔，包含转向、切页与短暂停车。
+
+| 指标 | 观测值 |
+| --- | --- |
+| 回调间隔均值 / 最大值 | 36.16 / 93.15 ms |
+| 逻辑耗时均值 | 39.69 μs |
+| 绘制提交均值 | 171.73 μs |
+| 窗口内逻辑与提交合计峰值 | 0.827 ms |
+
+另一次双视口采样的合计峰值约 **4.28 ms**，原因未明。计时不含 GPU 完成时间、宿主造数、标记和日志。两轮留存日志均未见 `FA_ERR`。缺少独立 FPS、严格等时长对照及长期稳定性数据。
 
 <details>
-<summary>展开 PowerShell 安装命令</summary>
+<summary>展开查看未验证范围和证据</summary>
+
+未独立验证里程精度。仍缺冷启落盘、等待中取消、首帧与残影逐帧判读、回放追赶、低速抖动、四键实体绑定、消息多页、真实油耗、跨会话存储及真实低油、过热和损坏事件。
+
+未确认真实模式 ID 与时效、真实路径、地图开放端点、换版旧线残留、真实断连、完整车机交互和其他显示区回归。标记修订仅在受测视角通过，文字缩小、转向遮挡及其他视角仍需考虑。
+
+CSP 0.2.11、0.3.1 仅有 SDK 核对记录。Final-B 仅做离线检查，未重测官方验证器、新宿主发现、模型路由或 SDK 归档。
+
+</details>
+
+## 组件库与技术架构
+
+![状态更新与绘制路径](docs/showcase/diagrams/architecture.png)
+
+从组合示例的 `dashboard.lua` 进入，跟踪遥测信号如何更新显示状态，再查看绘制命令。
+
+- **1N–1O** · 先检查启动和资源恢复，再调整指针动画和数字平滑。
+- **1P–1Q** · 将按键分配给当前菜单，更新行程数据与消息历史。
+- **1R–1S** · 只读驾驶模式，不回写车辆。可临时覆盖页面，或将同一路径投影到不同视口。
+
+## 自动化回放与诊断
+
+**OFFLINE SIMULATION** · 以下命令仅适用于已配置测试依赖的维护仓库。分发包不含工具和样本。
 
 ```powershell
-$project = 'D:\Projects\DashboardLab'
-$src = Get-Item -LiteralPath './skills/ac-lua-dashboard-developer' -ErrorAction Stop
-if (!(Test-Path -LiteralPath $project -PathType Container)) { throw 'Project missing' }
-$parent = Join-Path $project '.agents/skills'
-$dest = Join-Path $parent $src.Name
-if (Test-Path -LiteralPath $dest) { throw 'Skill already exists' }
-New-Item -ItemType Directory -Path $parent -Force -ErrorAction Stop | Out-Null
-Copy-Item -LiteralPath $src.FullName -Destination $dest -Recurse -ErrorAction Stop
-Get-Item -LiteralPath (Join-Path $dest 'SKILL.md') -ErrorAction Stop
+python.exe -B tests/replay_dashboard.py
+python.exe -B tests/replay_baseline.py --diagnose-baseline
 ```
 
-</details>
+1. **1T–1U** · 两轮回放合成输入，分别记录断言版本与实现版本，识别版本变化。
+2. **1V–1W** · 对 `replay_baseline.py` 使用 `--generate` 新建候选，再用 `--compare` 定位首个差异。已有候选会保留。
+3. **1X–1Y** · 只读定位正式基线的首个字段差异或结构错误。
 
-**2. 检查是否被发现。** 在目标工作区打开 Codex CLI，输入 `/skills`，查找 `ac-lua-dashboard-developer`。入口应位于 `.agents/skills/ac-lua-dashboard-developer/SKILL.md`。[安装与回退](docs/INSTALLATION.md) · [Codex 技能指南](https://learn.chatgpt.com/docs/build-skills)
+[回放流程图](docs/showcase/diagrams/verification.png)
 
-**3. 试一次只读调用。**
+## 安装
+
+请准备游戏目录之外的空白开发仓库，下载[独立安装包](releases/v0.2.0/ac-lua-dashboard-developer-v0.2.0-dist.zip)。
+
+1. 对照可信副本核对[未签名的 SHA-256](releases/v0.2.0/ac-lua-dashboard-developer-v0.2.0-dist.zip.sha256)，按 [PowerShell 安装说明](releases/v0.2.0/README.md)操作。
+2. 解压至 `.agents/skills/`。若已有 `ac-lua-dashboard-developer` 则停止，避免混装。
+3. 在项目中新建 Codex 会话。安装不改动车辆，游戏显示另需有效的显示绑定。
+
+### 在 Codex 中试用
 
 ```text
-$ac-lua-dashboard-developer 只读检查包内的 minimal-display 示例。
-说明倒挡如何显示，以及缺少 rpmLimiter 时如何处理。不要修改文件。
+$ac-lua-dashboard-developer
+只读检查 minimal-display 示例，解释限转值缺失时的显示策略。
+不要访问车辆。
 ```
 
-可以对照 [dashboard.lua](skills/ac-lua-dashboard-developer/examples/minimal-display/dashboard.lua) 核实答案。倒挡显示 `R`。缺少限转值时显示 `RPM SCALE --`，有效的转速数字仍会保留。
+```text
+$ac-lua-dashboard-developer
+基于组合示例设计一次告警抢占 Trip 页的离线测试。
+列出告警前、告警中、解除后各自预期的页面，不改文件。
+```
 
-## 仪表图集
+## 版本与许可
 
-- **读取实时数据**。显示车速、挡位和转速，单项信号缺失时保留其他有效读数。
-- **切换页面**。组合示例中，接好按键后可短按切换驾驶、燃油和行程页，长按切换布局。
-- **排查故障**。先确认脚本是否运行，再检查画布、资源加载及[计时窗口](skills/ac-lua-dashboard-developer/references/performance-and-diagnostics.md)。
+[v0.2.0 版本说明](releases/v0.2.0/RELEASE_NOTES.md) · 安装包包含 46 个技能文件、两份 MIT 全文及一份复用清单。[v0.1.0](docs/stable.md) 单独保留。
 
-| Road · 128 km/h | Sport · 182 km/h |
-| --- | --- |
-| ![Road](assets/previews/dashboard-road.png) | ![Sport](assets/previews/dashboard-sport.png) |
-| 5,200 rpm · 四挡 | 7,280 rpm · 四挡 |
-
-| 启动扫描 | 告警优先级 |
-| --- | --- |
-| ![启动亮弧与怠速指针](assets/demos/startup-sweep.gif) | ![低油量、水温、发动机故障与解除](assets/demos/warning-system.gif) |
-| 亮弧结束后由实时转速针接管。[启动逻辑](skills/ac-lua-dashboard-developer/examples/components/sequence.lua) | 高优先级告警接管显示，解除后恢复。[告警逻辑](skills/ac-lua-dashboard-developer/examples/components/alerts.lua) |
-
-<details>
-<summary>展开查看单文件基础仪表</summary>
-
-![分段转速条、速度、挡位与转速](assets/previews/minimal-dashboard.png)
-
-从[最小示例](skills/ac-lua-dashboard-developer/examples/minimal-display/example.md)开始，先核对画布和数据，再接入多页面。
-
-</details>
-
-## 组件库
-
-从[九组件组合示例](skills/ac-lua-dashboard-developer/examples/components/example.md)中按需选用模块。如果已有 `script.update`，请保留原回调。每块屏幕只初始化一次，每次回调只推进一次状态，绘制复用同一份数据快照。
-
-| 模块 | 用途 |
-| --- | --- |
-| [`needle.lua`](skills/ac-lua-dashboard-developer/examples/components/needle.lua) | 将转速映射到角度与指针三角形的三个顶点。 |
-| [`scale.lua`](skills/ac-lua-dashboard-developer/examples/components/scale.lua) | 生成主次刻度，计算当前进度弧。 |
-| [`atlas.lua`](skills/ac-lua-dashboard-developer/examples/components/atlas.lua) | 按字符查找数字和符号的贴图坐标。 |
-| [`sequence.lua`](skills/ac-lua-dashboard-developer/examples/components/sequence.lua) | 控制启动扫描、实时指针接管与关机渐隐。 |
-| [`pages.lua`](skills/ac-lua-dashboard-developer/examples/components/pages.lua) | 等待资源就绪，再一起应用布局和页面变更。 |
-| [`button.lua`](skills/ac-lua-dashboard-developer/examples/components/button.lua) | 区分短按和长按，失焦时取消未完成的操作。 |
-| [`alerts.lua`](skills/ac-lua-dashboard-developer/examples/components/alerts.lua) | 按优先级显示告警，为触发和解除分别设置阈值。 |
-| [`telemetry.lua`](skills/ac-lua-dashboard-developer/examples/components/telemetry.lua) | 统一车辆读数的表达，数据中断后重建油耗窗口。 |
-| [`preferences.lua`](skills/ac-lua-dashboard-developer/examples/components/preferences.lua) | 校验保存的选项，写入失败时允许调用方重试。 |
-
-[独立调用示例](skills/ac-lua-dashboard-developer/examples/components/recipes.lua) · [布局切换与驻车覆盖](skills/ac-lua-dashboard-developer/examples/layout-switch/example.md) · [计时探针](skills/ac-lua-dashboard-developer/examples/diagnostics/example.md)
-
-## 开发流程
-
-![检查显示区域、绑定信号、绘制、验证](assets/diagrams/workflow.svg)
-
-1. **检查** [显示配置](skills/ac-lua-dashboard-developer/references/configuration.md)，确认驾驶员仪表、画布范围和实际执行的脚本。
-2. **绑定** [车辆数据](skills/ac-lua-dashboard-developer/references/vehicle-data.md)，核对单位和缺失值。按目标车重新确认按键、阈值和转速标定。
-3. **绘制** 同一份数据快照。按[绘制指南](skills/ac-lua-dashboard-developer/references/drawing-and-layout.md)先验证文字回退，再接入图集。
-4. **验证**。先做[离线检查](skills/ac-lua-dashboard-developer/examples/components/check.lua)，再用获授权的车辆副本进游戏测试。记录改动和回退方法。
-
-<details>
-<summary>Codex 如何使用技能资料</summary>
-
-![入口、参考、示例与案例](assets/diagrams/architecture.svg)
-
-助手读取 `SKILL.md`，按任务选择 `references/`、`examples/` 和 `case-studies/` 下的资料。公开包包含 11 篇技术参考、4 套示例和 2 篇车辆实测记录。使用技能无需额外自动化脚本。
-
-</details>
-
-## 游戏实测
-
-[Valhalla 综合仪表报告](skills/ac-lua-dashboard-developer/case-studies/valhalla-integrated.md)记录了 **AC 1.16.4 x64 · CSP 0.3.2-preview2 / 4305** 下 Magione 单车练习中的专车接线。下列数据仅取最终采样区间。
-
-| 测量项 | 实测值 |
-| --- | ---: |
-| 记录时长 | 1,108.385 s |
-| 成功的仪表回调 | 31,720 |
-| 101 个稳定窗口的回调频率 | 28.604 Hz |
-| 平均更新耗时 | 18.645 μs |
-| 平均绘制提交耗时 | 69.866 μs |
-| 4 次布局切换耗时 | 325.533–330.179 ms |
-
-驾驶员仪表与 Android Auto 同时运行。告警测试只向显示层注入模拟值，没有触发真实车辆故障。回调频率反映仪表更新节奏，不能据此推算游戏帧率、GPU 开销或长期稳定性。
-
-[SDK 对照表](skills/ac-lua-dashboard-developer/references/compatibility.md)覆盖 CSP 0.2.11 与 0.3.1 的接口声明。通用入口模板仅经过离线验证。其他构建、车辆和 AI 助手需单独核验。
-
-## 常见问题
-
-**安装技能后，为什么车里没有出现仪表？** 安装后 Codex 可以读取示例。要让示例在车里运行，还需要配置 Scriptable Display。先备份原有文件，再核对目标网格和脚本路径。
-
-**能直接沿用测试车的按键吗？** 通用模板默认没有绑定键盘。先检查目标车的按键占用，再按[输入与时序说明](skills/ac-lua-dashboard-developer/references/timing-and-animation.md)区分持续按压和翻转开关。
-
-## 路线图
-
-**已提供** · AC Lua Dashboard Developer v0.1.0。
-
-**规划中** · 下列五项尚未随当前版本提供。
-
-| 规划技能 | 计划范围 |
-| --- | --- |
-| AC CSP Material Developer | 材质匹配与发光表现 |
-| AC Mod Debugger | 跨模块故障定位 |
-| AC 3D Asset Workflow | 模型层级、UV 与导出检查 |
-| AC Vehicle Physics Engineer | 物理参数和遥测核验 |
-| AC OEM Dashboard Recreation | 原厂仪表量测与视觉对比 |
-
-## 文档与许可
-
-[使用指南](docs/USAGE.md) · [架构说明](docs/ARCHITECTURE.md) · [变更记录](CHANGELOG.md) · [贡献指南](CONTRIBUTING.md)
-
-项目原创内容采用 [MIT 许可证](LICENSE)。[第三方内容](docs/ARCHITECTURE.md#sources-and-rights)保留各自的授权条件。
-
-<p align="center"><a href="assets/branding/logo.svg"><img src="assets/branding/logo.png" width="64" alt="ACDS"></a></p>
+项目软件及原创文档采用 MIT，新增视觉资产另有使用条件。详见[许可与署名](LICENSE.md)。
