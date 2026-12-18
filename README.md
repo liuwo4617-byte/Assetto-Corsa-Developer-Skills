@@ -1,3 +1,7 @@
+![Assetto Corsa Developer Skills](assets/branding/banner.png)
+
+<p align="center"><a href="releases/v0.2.0/RELEASE_NOTES.md"><img alt="Skill v0.2.0" src="assets/badges/version.svg"></a> <a href="releases/v0.2.0/README.md"><img alt="Codex" src="assets/badges/agent.svg"></a> <a href="#component-library-and-architecture"><img alt="CSP Lua" src="assets/badges/runtime.svg"></a> <a href="LICENSE.md"><img alt="MIT" src="assets/badges/license.svg"></a></p>
+
 **English** · [简体中文](README.zh-CN.md)　 [Installation](#installation) · [Gallery](docs/gallery.md) · [Test results](#final-a-in-game-results)
 
 [v0.2.0 Release Notes](releases/v0.2.0/RELEASE_NOTES.md) · [v0.1.0 archive](docs/stable.md) · [License](LICENSE.md)
